@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Security Console</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    background:#000;
+    color:#00ff66;
+    font-family:monospace;
+    overflow:hidden;
+}
+
+body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+body:after{
+    content:"";
+    position:fixed;
+    inset:0;
+
+    background:
+    repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,.025) 0px,
+        rgba(255,255,255,.025) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+
+    pointer-events:none;
+}
+
+.panel{
+    width:96%;
+    max-width:950px;
+    height:92vh;
+
+    background:
+    radial-gradient(
+        circle at center,
+        #061006 0%,
+        #010301 65%,
+        #000 100%
+    );
+
+    border:1px solid #00ff66;
+
+    box-shadow:
+    0 0 20px rgba(0,255,100,.25),
+    inset 0 0 40px rgba(0,255,100,.05);
+
+    position:relative;
+    overflow:hidden;
+}
+
+.top{
+    height:48px;
+
+    border-bottom:1px solid #00ff66;
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:0 15px;
+
+    font-size:12px;
+}
+
+.logo{
+    color:#00ff66;
+}
+
+.warning{
+    color:#ff2020;
+    animation:blink .5s infinite;
+}
+
+.content{
+    padding:18px;
+    height:calc(100% - 48px);
+    overflow:hidden;
+}
+
+.alert{
+    text-align:center;
+
+    color:#ff2020;
+
+    font-size:26px;
+
+    font-weight:bold;
+
+    margin-bottom:8px;
+
+    text-shadow:
+    0 0 10px red,
+    0 0 30px red;
+
+    animation:warningPulse .7s infinite;
+}
+
+.subtitle{
+    text-align:center;
+    color:#888;
+    font-size:11px;
+    margin-bottom:12px;
+}
+
+.terminal{
+    height:31%;
+
+    overflow:hidden;
+
+    direction:ltr;
+    text-align:left;
+
+    padding:10px;
+
+    border:1px solid #063d18;
+
+    background:#000;
+
+    font-size:12px;
+    line-height:1.65;
+
+    box-shadow:
+    inset 0 0 20px rgba(0,255,100,.05);
+}
+
+.line{
+    animation:lineIn .15s ease;
+}
+
+.ok{
+    color:#00ff66;
+}
+
+.warn{
+    color:#ffaa00;
+}
+
+.danger{
+    color:#ff3030;
+}
+
+/* کدهای نمایشی */
+
+.code-stream{
+
+    height:115px;
+
+    margin-top:10px;
+
+    padding:9px;
+
+    border:1px solid #073d1b;
+
+    background:#000;
+
+    color:#00ff66;
+
+    direction:ltr;
+
+    text-align:left;
+
+    overflow:hidden;
+
+    font-size:11px;
+
+    line-height:1.55;
+
+    box-shadow:
+    inset 0 0 15px rgba(0,255,100,.08);
+
+}
+
+.code-line{
+
+    white-space:nowrap;
+
+    animation:codeIn .15s ease;
+
+}
+
+.status{
+
+    margin-top:9px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    font-size:11px;
+
+    color:#999;
+}
+
+.progressBox{
+
+    margin-top:5px;
+
+    width:100%;
+
+    height:14px;
+
+    border:1px solid #00ff66;
+
+    background:#020502;
+}
+
+.progress{
+
+    width:0%;
+
+    height:100%;
+
+    background:#00ff66;
+
+    box-shadow:
+    0 0 15px #00ff66;
+}
+
+.percent{
+
+    text-align:center;
+
+    margin-top:4px;
+
+    font-size:15px;
+}
+
+.count{
+
+    text-align:center;
+
+    font-size:58px;
+
+    font-weight:bold;
+
+    color:#ff2020;
+
+    text-shadow:
+    0 0 15px red,
+    0 0 40px red;
+
+    margin-top:2px;
+}
+
+.final{
+
+    display:none;
+
+    text-align:center;
+
+    margin-top:30px;
+
+    color:#00ff66;
+
+    font-size:30px;
+
+    font-weight:bold;
+
+    animation:finalBlink 1s infinite;
+}
+
+.final small{
+
+    display:block;
+
+    margin-top:15px;
+
+    color:#aaa;
+
+    font-size:13px;
+}
+
+.footer{
+
+    position:absolute;
+
+    bottom:6px;
+
+    left:0;
+    right:0;
+
+    text-align:center;
+
+    color:#333;
+
+    font-size:9px;
+}
+
+@keyframes blink{
+
+    50%{
+        opacity:.2;
+    }
+
+}
+
+@keyframes warningPulse{
+
+    0%,100%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.03);
+    }
+
+}
+
+@keyframes lineIn{
+
+    from{
+        opacity:0;
+        transform:translateX(-12px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+
+}
+
+@keyframes codeIn{
+
+    from{
+        opacity:0;
+        transform:translateX(-8px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+
+}
+
+@keyframes finalBlink{
+
+    50%{
+        opacity:.5;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="panel">
+
+
+<div class="top">
+
+<span class="logo">
+SECURITY CONSOLE // v7.2
+</span>
+
+<span class="warning">
+● CRITICAL
+</span>
+
+</div>
+
+
+<div class="content">
+
+
+<div class="alert">
+⚠️ Automated hacker ⚠️
+</div>
+
+
+<div class="subtitle">
+SYSTEM INTEGRITY VERIFICATION
+</div>
+
+
+<!-- لاگ‌های اسکن -->
+
+<div
+class="terminal"
+id="terminal">
+</div>
+
+
+<!-- کدهای متحرک نمایشی -->
+
+<div
+class="code-stream"
+id="codeStream">
+</div>
+
+
+<div class="status">
+
+<span>
+SYSTEM ANALYSIS
+</span>
+
+<span id="status">
+INITIALIZING...
+</span>
+
+</div>
+
+
+<div class="progressBox">
+
+<div
+class="progress"
+id="progress">
+</div>
+
+</div>
+
+
+<div
+class="percent"
+id="percent">
+0%
+</div>
+
+
+<div
+class="count"
+id="count">
+30
+</div>
+
+
+<div
+class="final"
+id="final">
+
+🔓🔑
+
+<br><br>
+ 
+Information transferred.✔️
+<small>
+The hack was successful.✔️
+</small>
+
+</div>
+
+
+</div>
+
+
+<div class="footer">
+
+SIMULATION MODE — NO DEVICE ACCESS
+
+</div>
+
+
+</div>
+
+
+<script>
+
+/* =========================
+   عناصر صفحه
+========================= */
+
+const terminal =
+document.getElementById("terminal");
+
+const codeStream =
+document.getElementById("codeStream");
+
+const progress =
+document.getElementById("progress");
+
+const percent =
+document.getElementById("percent");
+
+const count =
+document.getElementById("count");
+
+const status =
+document.getElementById("status");
+
+const final =
+document.getElementById("final");
+
+
+/* =========================
+   لاگ‌های نمایشی
+========================= */
+
+const logs = [
+
+["[SYSTEM] Initializing security console...", "ok"],
+["[SYSTEM] Loading verification modules...", "ok"],
+["[🚫SYSTEM] Starting diagnostic engine...", "ok"],
+
+["[🚫SCAN] Checking system integrity...", "ok"],
+["[🚫SCAN] Checking active processes...", "ok"],
+["[🚫SCAN] Checking network configuration...", "ok"],
+["[SCAN] Checking security configuration❓...", "ok"],
+["[SCAN] Checking browser environment.❓..", "ok"],
+
+["[SCAN] Analyzing runtime environment...", "ok"],
+["[SCAN] Analyzing session state...", "ok"],
+["[SCAN] Verifying system response...", "ok"],
+
+["[INFO] Initial analysis completed.", "ok"],
+["[INFO] Secondary analysis started...", "warn"],
+
+["[SCAN] Running deep verification...", "ok"],
+["[SCAN] Checking communication channels...", "ok"],
+["[SCAN] Checking active sessions...", "ok"],
+["[SCAN] Checking system configuration...", "ok"],
+["[SCAN] Checking application environment...", "ok"],
+
+["[VERIFY] Validating security status...", "ok"],
+["[VERIFY] Checking integrity markers...", "ok"],
+["[VERIFY] Comparing system signatures.🅱️..", "ok"],
+
+["[ANALYSIS] Processing security indicators❌...", "ok"],
+["[ANALYSIS] Processing activity patterns❌...", "ok"],
+["[ANALYSIS] Processing environment data❌...", "ok"],
+
+["[WARNING] Unusual activity pattern detected.", "warn"],
+
+["[⚠️SCAN] Performing secondary verification...", "ok"],
+["[⚠️SCAN] Rechecking security status...", "ok"],
+["[⚠️SCAN] Running additional diagnostics...", "ok"],
+["[SCAN] Verifying analysis results...", "ok"],
+
+["[⚠️SYSTEM] Preparing final verification...", "warn"],
+["[SYSTEM] Final security analysis started...", "danger"],
+["[SYSTEM] Processing verification results...", "warn"],
+["[SYSTEM] Finalizing simulation...", "danger"]
+
+];
+
+
+let logIndex = 0;
+
+
+/* نمایش لاگ‌ها */
+
+function addLog(){
+
+    if(logIndex >= logs.length){
+
+        logIndex = 0;
+
+    }
+
+
+    const line =
+    document.createElement("div");
+
+    line.className =
+    "line " + logs[logIndex][1];
+
+    line.textContent =
+    logs[logIndex][0];
+
+    terminal.appendChild(line);
+
+
+    if(terminal.children.length > 9){
+
+        terminal.removeChild(
+            terminal.firstChild
+        );
+
+    }
+
+
+    terminal.scrollTop =
+    terminal.scrollHeight;
+
+
+    logIndex++;
+
+
+    setTimeout(
+        addLog,
+        550
+    );
+
+}
+
+
+addLog();
+
+
+/* =========================
+   کدهای ساختگی نمایشی
+========================= */
+
+const fakeCode = [
+
+"♻️const securityLayer = initialize();",
+"💾function verifySystem(){",
+"🔐let status = analyzeEnvironment();",
+"if(status === 'CHECK'){",
+"🔓runVerification();",
+"}",
+"const integrity = calculateStatus();",
+"⚠️processVerification(integrity);",
+"let analysis = [];",
+"for(let i = 0; i < 64; i++){",
+"⚠️analysis.push(generateCheck(i));",
+"}",
+"♻️function generateCheck(index){",
+"return securityMatrix[index];",
+"}",
+"♻️const result = finalizeAnalysis();",
+"♻️updateSecurityStatus(result);",
+"✅await verifyIntegrity();",
+"✅console.log('verification complete');",
+"✅const verification = startAnalysis();",
+"if(verification.pending){",
+"⚠️continueVerification();",
+"}"
+
+];
+
+
+let codeIndex = 0;
+
+
+function addCodeLine(){
+
+    const line =
+    document.createElement("div");
+
+    line.className =
+    "code-line";
+
+    line.textContent =
+    fakeCode[codeIndex];
+
+
+    codeStream.appendChild(line);
+
+
+    if(codeStream.children.length > 6){
+
+        codeStream.removeChild(
+            codeStream.firstChild
+        );
+
+    }
+
+
+    codeIndex++;
+
+
+    if(codeIndex >= fakeCode.length){
+
+        codeIndex = 0;
+
+    }
+
+
+    setTimeout(
+        addCodeLine,
+        300
+    );
+
+}
+
+
+addCodeLine();
+
+
+/* =========================
+   نوار پیشرفت
+========================= */
+
+let p = 0;
+
+
+const progressTimer =
+setInterval(()=>{
+
+    p++;
+
+
+    progress.style.width =
+    p + "%";
+
+
+    percent.textContent =
+    p + "%";
+
+
+    if(p < 30){
+
+        status.textContent =
+        "SCANNING...";
+
+    }
+
+    else if(p < 60){
+
+        status.textContent =
+        "ANALYZING...";
+
+    }
+
+    else if(p < 90){
+
+        status.textContent =
+        "VERIFYING...";
+
+    }
+
+    else{
+
+        status.textContent =
+        "FINALIZING...";
+
+    }
+
+
+    if(p >= 100){
+
+        clearInterval(
+            progressTimer
+        );
+
+    }
+
+},250);
+
+
+/* =========================
+   شمارش معکوس
+========================= */
+
+let seconds = 30;
+
+
+const timer =
+setInterval(()=>{
+
+    seconds--;
+
+    count.textContent =
+    seconds;
+
+
+    if(seconds <= 10){
+
+        count.style.animation =
+        "blink .25s infinite";
+
+        status.textContent =
+        "CRITICAL";
+
+    }
+
+
+    if(seconds <= 0){
+
+        clearInterval(timer);
+
+
+        count.style.display =
+        "none";
+
+
+        document
+        .querySelector(".progressBox")
+        .style.display =
+        "none";
+
+
+        percent.style.display =
+        "none";
+
+
+        document
+        .querySelector(".status")
+        .style.display =
+        "none";
+
+
+        terminal.style.display =
+        "none";
+
+
+        codeStream.style.display =
+        "none";
+
+
+        document
+        .querySelector(".alert")
+        .style.display =
+        "none";
+
+
+        document
+        .querySelector(".subtitle")
+        .style.display =
+        "none";
+
+
+        final.style.display =
+        "block";
+
+    }
+
+},1000);
+
+</script>
+
+</body>
+
+</html>
